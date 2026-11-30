@@ -73,9 +73,11 @@ Avant de lui donner le téléphone, règle tout dans le mode admin, puis coche �
 
 ## Le son
 
-L'animation a sa propre bande-son : un grondement pendant le tremblement, puis un petit thème calé sur l'animation. Le bouton haut-parleur, à côté du cadenas, la coupe ou la remet.
+L'animation a sa propre bande-son : un grondement pendant le tremblement, puis un petit thème calé sur l'animation. Le son est toujours actif et suit le volume du téléphone : volume au minimum, pas de son. Le mode silencieux ne le coupe pas.
 
-Sur iPhone, le son ne peut démarrer qu'après un premier geste dans l'appli, par exemple incliner la carte puis relâcher. Si l'animation est lancée tout de suite après l'ouverture, la première peut donc être muette. Vérifie aussi le volume du téléphone.
+Sur iPhone, le son n'est autorisé qu'après un premier toucher dans l'appli. Si l'animation est lancée par le tout premier geste, le son démarre dès que le doigt est relâché, au bon moment de l'animation.
+
+Une fois lancée, l'animation se joue en entier (environ 10 secondes), même si l'on relâche le doigt.
 
 ## 5. Ajouter un joueur préféré
 

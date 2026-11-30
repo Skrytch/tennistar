@@ -258,7 +258,10 @@
   var Son = window.TennistarSon;
   var sonCharge = null;
   var sonAnimation = null;
-  function sonActif() { return Son && etat.son !== false; }
+  var animationLancee = false;
+  var finAnimation = null;
+  var DUREE_ANIMATION = 10000;    // ms : l'animation se joue en entier puis se ferme
+  function sonActif() { return !!Son; }
 
   function incliner(e) {
     var r = carte.getBoundingClientRect();
@@ -318,26 +321,26 @@
   }
 
   function lancerAnimation() {
+    // Une fois lancée, l'animation va jusqu'au bout, même si le doigt est relâché.
+    animationLancee = true;
     carte.classList.add('envol');
-    setTimeout(function () { if (appui) ouvrirAnimation(); }, 220);
+    setTimeout(ouvrirAnimation, 220);
   }
 
   function relacher() {
     arreterCharge();
     appui = null;
-    fermerAnimation();
     remettre();
   }
 
   // Sur iPhone, le son ne peut démarrer qu'après un geste : on le débloque à chaque occasion.
-  ['pointerup', 'touchend', 'click', 'keydown'].forEach(function (t) {
+  ['touchstart', 'pointerdown', 'pointerup', 'touchend', 'click', 'keydown'].forEach(function (t) {
     document.addEventListener(t, function () { if (Son) Son.debloquer(); }, true);
   });
 
   scene.addEventListener('pointerdown', function (e) {
-    if (Son && e.pointerType === 'mouse') Son.debloquer();
+    if (overlay || animationLancee) return;
     try { scene.setPointerCapture(e.pointerId); } catch (err) { /* rien */ }
-    if (overlay) fermerAnimation(true);
     appui = { x: e.clientX, y: e.clientY, surPhoto: zonePhoto.contains(e.target), minuteur: null, debutCharge: null, raf: null };
     carte.classList.add('appuye');
     incliner(e);
@@ -355,7 +358,9 @@
   ['pointerup', 'pointercancel'].forEach(function (t) { scene.addEventListener(t, relacher); });
   scene.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && e.buttons === 0 && !appui) remettre(); });
   scene.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-  document.addEventListener('visibilitychange', function () { if (document.hidden) relacher(); });
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { relacher(); fermerAnimation(true); }
+  });
 
   /* ---------- Animation plein écran ---------- */
   // Découpe un mot en lettres animées une par une (--i = position de la lettre).
@@ -485,8 +490,12 @@
     document.body.appendChild(o);
     overlay = o;
     if (sonActif()) sonAnimation = Son.animation(nomFin.length);
+    clearTimeout(finAnimation);
+    finAnimation = setTimeout(function () { fermerAnimation(); }, DUREE_ANIMATION);
   }
   function fermerAnimation(immediat) {
+    clearTimeout(finAnimation);
+    animationLancee = false;
     carte.classList.remove('envol');
     if (sonAnimation) { sonAnimation.arreter(); sonAnimation = null; }
     if (!overlay) return;
@@ -747,17 +756,7 @@
   });
   $('btn-fini').addEventListener('click', montrerCarte);
 
-  function majBoutonSon() {
-    $('btn-son').setAttribute('aria-pressed', etat.son === false ? 'false' : 'true');
-    $('btn-son').setAttribute('aria-label', etat.son === false ? "Activer le son de l'animation" : "Couper le son de l'animation");
-  }
-  $('btn-son').addEventListener('click', function () {
-    etat.son = etat.son === false;
-    sauver();
-    majBoutonSon();
-    if (Son) Son.debloquer();
-  });
-  majBoutonSon();
+
 
   /* ---------- Mode admin ---------- */
   function options(select, valeurs, libelles) {

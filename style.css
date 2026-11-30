@@ -32,9 +32,6 @@ h1, h2 { margin: 0; }
 .sous { margin: 0; font-size: 13px; font-weight: 700; color: var(--doux); }
 .rond { flex: none; width: 44px; height: 44px; border-radius: 22px; border: 1px solid var(--ligne); background: var(--panneau); color: var(--doux); display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
 .boutons-entete { display: flex; gap: 10px; }
-#btn-son .ic-muet { display: none; }
-#btn-son[aria-pressed="false"] .ic-son { display: none; }
-#btn-son[aria-pressed="false"] .ic-muet { display: block; }
 .rond.plein { background: var(--accent); color: var(--panneau); border: none; }
 
 /* ---------- Carte ---------- */

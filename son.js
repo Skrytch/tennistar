@@ -42,6 +42,7 @@
 
   // Une note : f en Hz, dur en s. o : type, vol, attaque, relache, versF, glisse, filtre, echo
   Scene.prototype.note = function (t, f, dur, o) {
+    if (this.min != null && t < this.min - 0.005) return;   // déjà passé : on saute
     o = o || {};
     var c = this.c;
     var osc = c.createOscillator();
@@ -74,6 +75,7 @@
 
   // Un souffle filtré. o : type de filtre, f0 → f1, q, vol, attaque, echo
   Scene.prototype.bruit = function (t, dur, o) {
+    if (this.min != null && t < this.min - 0.005) return;
     o = o || {};
     var c = this.c;
     var src = c.createBufferSource();
@@ -290,12 +292,26 @@
     return ctx;
   }
 
+  // Sons demandés alors que l'iPhone n'avait pas encore autorisé le son
+  var enAttente = [];
+  function reprendreEnAttente() {
+    var liste = enAttente.splice(0);
+    liste.forEach(function (f) { f(); });
+  }
+
+  // Le son suit le volume du téléphone, même en mode silencieux (Safari récent)
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* rien */ }
+
   function debloquer() {
     var c = contexte();
     if (!c) return;
-    // Joue même si l'iPhone est en mode silencieux (Safari récent)
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* rien */ }
-    if (c.state === 'suspended') { try { c.resume(); } catch (e) { /* rien */ } }
+    if (c.state !== 'running') {
+      try {
+        var p = c.resume();
+        if (p && p.then) p.then(reprendreEnAttente, function () { /* rien */ });
+      } catch (e) { /* rien */ }
+    }
     try {
       var s = c.createBufferSource();
       s.buffer = c.createBuffer(1, 1, 22050);
@@ -309,17 +325,23 @@
     if (!c) return null;
     var s = null;
     var stoppe = false;
+    var demande = Date.now();
+    // Si le son n'est autorisé qu'après coup (au prochain toucher), il rejoint
+    // l'animation là où elle en est, au lieu de repartir du début.
     function lancer() {
       if (stoppe || s || c.state !== 'running') return;
+      var retard = (Date.now() - demande) / 1000;
+      if (retard > 9.5) return;
       s = new Scene(c, entree);
-      planifier(s, c.currentTime + 0.02, arg);
+      s.min = c.currentTime;
+      planifier(s, c.currentTime + 0.02 - retard, arg);
     }
     if (c.state === 'running') lancer();
     else {
-      // Le son vient peut-être d'être débloqué par le geste en cours : on attend la reprise.
+      enAttente.push(lancer);
       try {
         var p = c.resume();
-        if (p && p.then) p.then(lancer, function () { /* toujours bloqué */ });
+        if (p && p.then) p.then(reprendreEnAttente, function () { /* toujours bloqué */ });
       } catch (e) { /* rien */ }
     }
     return {
