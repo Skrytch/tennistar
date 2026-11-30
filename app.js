@@ -255,6 +255,10 @@
 
   // appui = { x, y, surPhoto, minuteur, debutCharge, raf }
   var appui = null;
+  var Son = window.TennistarSon;
+  var sonCharge = null;
+  var sonAnimation = null;
+  function sonActif() { return Son && etat.son !== false; }
 
   function incliner(e) {
     var r = carte.getBoundingClientRect();
@@ -285,6 +289,7 @@
     appui.debutCharge = null;
     secousse.style.transform = '';
     carte.style.setProperty('--charge', '0');
+    if (sonCharge) { sonCharge.arreter(); sonCharge = null; }
   }
 
   function trembler(temps) {
@@ -309,6 +314,7 @@
     if (!appui) return;
     appui.debutCharge = performance.now();
     appui.raf = requestAnimationFrame(trembler);
+    if (sonActif()) sonCharge = Son.charge(DUREE_TREMBLEMENT / 1000);
   }
 
   function lancerAnimation() {
@@ -323,7 +329,13 @@
     remettre();
   }
 
+  // Sur iPhone, le son ne peut démarrer qu'après un geste : on le débloque à chaque occasion.
+  ['pointerup', 'touchend', 'click', 'keydown'].forEach(function (t) {
+    document.addEventListener(t, function () { if (Son) Son.debloquer(); }, true);
+  });
+
   scene.addEventListener('pointerdown', function (e) {
+    if (Son && e.pointerType === 'mouse') Son.debloquer();
     try { scene.setPointerCapture(e.pointerId); } catch (err) { /* rien */ }
     if (overlay) fermerAnimation(true);
     appui = { x: e.clientX, y: e.clientY, surPhoto: zonePhoto.contains(e.target), minuteur: null, debutCharge: null, raf: null };
@@ -472,9 +484,11 @@
 
     document.body.appendChild(o);
     overlay = o;
+    if (sonActif()) sonAnimation = Son.animation(nomFin.length);
   }
   function fermerAnimation(immediat) {
     carte.classList.remove('envol');
+    if (sonAnimation) { sonAnimation.arreter(); sonAnimation = null; }
     if (!overlay) return;
     var o = overlay;
     overlay = null;
@@ -517,6 +531,18 @@
     }
   });
   $('btn-fini').addEventListener('click', montrerCarte);
+
+  function majBoutonSon() {
+    $('btn-son').setAttribute('aria-pressed', etat.son === false ? 'false' : 'true');
+    $('btn-son').setAttribute('aria-label', etat.son === false ? "Activer le son de l'animation" : "Couper le son de l'animation");
+  }
+  $('btn-son').addEventListener('click', function () {
+    etat.son = etat.son === false;
+    sauver();
+    majBoutonSon();
+    if (Son) Son.debloquer();
+  });
+  majBoutonSon();
 
   /* ---------- Mode admin ---------- */
   function options(select, valeurs, libelles) {

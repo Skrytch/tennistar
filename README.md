@@ -16,6 +16,7 @@ Tout tourne dans le navigateur : pas de serveur, pas de compte, pas de base de d
 | `style.css` | L'apparence (carte, animation, mode admin) |
 | `app.js` | Le fonctionnement |
 | `tenup.js` | La lecture du palmarès Ten'Up |
+| `son.js` | La bande-son de l'animation (synthétisée, sans fichier audio) |
 | `config.js` | Les réglages : photos par défaut, joueurs préférés |
 | `photos/` | Les photos par défaut |
 | `icons/`, `manifest.webmanifest` | L'icône sur l'écran d'accueil |
@@ -63,6 +64,12 @@ Si un message rouge apparaît, il dit ce que l'appli a reçu. Les chiffres reste
 ## 4. Option : raccourci iOS
 
 Pour tout faire depuis l'iPhone en un geste, on peut créer un raccourci dans l'app Raccourcis. Il contient trois actions : « Exécuter JavaScript sur une page web » avec le code `completion(document.body.innerText);`, « Copier dans le presse-papiers » et « Afficher une notification ». Active ensuite « Afficher dans la feuille de partage » (type : Pages web Safari), et dans Réglages → Apps → Raccourcis → Avancé, « Autoriser l'exécution de scripts ». Le raccourci apparaît alors dans Partager, en faisant défiler la liste d'actions sous les icônes d'applis.
+
+## Le son
+
+L'animation a sa propre bande-son : un grondement pendant le tremblement, puis un petit thème calé sur l'animation. Le bouton haut-parleur, à côté du cadenas, la coupe ou la remet.
+
+Sur iPhone, le son ne peut démarrer qu'après un premier geste dans l'appli, par exemple incliner la carte puis relâcher. Si l'animation est lancée tout de suite après l'ouverture, la première peut donc être muette. Vérifie aussi le volume du téléphone.
 
 ## 5. Ajouter un joueur préféré
 

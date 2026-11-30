@@ -26,9 +26,15 @@
       <h1 class="logo">Tenni<span>star</span></h1>
       <p class="sous" id="saison-label">Saison</p>
     </div>
-    <button class="rond" id="btn-admin" type="button" aria-label="Ouvrir le mode admin">
-      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-    </button>
+    <div class="boutons-entete">
+      <button class="rond" id="btn-son" type="button" aria-label="Son de l'animation" aria-pressed="true">
+        <svg class="ic-son" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+        <svg class="ic-muet" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="m16 9 6 6"/><path d="m22 9-6 6"/></svg>
+      </button>
+      <button class="rond" id="btn-admin" type="button" aria-label="Ouvrir le mode admin">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      </button>
+    </div>
   </header>
 
   <div class="scene" id="scene">
@@ -238,6 +244,7 @@
 
 <script src="config.js"></script>
 <script src="tenup.js"></script>
+<script src="son.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
