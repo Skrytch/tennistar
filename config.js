@@ -31,6 +31,10 @@ window.CARTE_CONFIG = {
     }
   },
 
+  // Bordure de la carte selon l'XP : bronze en dessous du palier argent,
+  // argent à partir de 66, or à partir de 81, diamant à partir de 92.
+  paliers: { argent: 66, or: 81, diamant: 92 },
+
   // Valeurs de départ (avant la première saisie dans le mode admin).
   depart: {
     prenom: 'Prénom',

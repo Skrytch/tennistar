@@ -94,6 +94,24 @@
     if (nombre(etat.depuis) > 0) t.push('Joue depuis ' + nombre(etat.depuis));
     return t.join(' · ');
   }
+  var RANGS = { bronze: 'Bronze', argent: 'Argent', or: 'Or', diamant: 'Diamant' };
+  function rang(xp) {
+    var p = CFG.paliers || { argent: 66, or: 81, diamant: 92 };
+    if (xp >= p.diamant) return 'diamant';
+    if (xp >= p.or) return 'or';
+    if (xp >= p.argent) return 'argent';
+    return 'bronze';
+  }
+  function prochainRang(xp) {
+    var p = CFG.paliers || { argent: 66, or: 81, diamant: 92 };
+    if (xp < p.argent) return ['Argent', p.argent];
+    if (xp < p.or) return ['Or', p.or];
+    if (xp < p.diamant) return ['Diamant', p.diamant];
+    return null;
+  }
+  function appliquerRang() {
+    document.documentElement.setAttribute('data-rang', rang(niveauGlobal()));
+  }
   function niveauGlobal() {
     var t = 0;
     NIVEAUX.forEach(function (n) { t += nombre(etat.niveaux[n[0]]); });
@@ -176,9 +194,13 @@
     appliquerCouleurs();
     $('saison-label').textContent = 'Saison ' + s.nom;
     $('c-prenom').textContent = etat.prenom;
+    var xp = niveauGlobal();
+    var r = rang(xp);
+    appliquerRang();
     var sous = $('c-sous');
     sous.textContent = etat.age + ' ans · ';
-    el('b', 'xp', sous).textContent = 'XP ' + niveauGlobal();
+    el('b', 'xp', sous).textContent = 'XP ' + xp;
+    el('span', 'rang-pastille', sous).textContent = RANGS[r];
     $('c-classement').textContent = etat.classement;
     $('c-photo').style.visibility = '';
     $('c-photo').onerror = function () { this.style.visibility = 'hidden'; };
@@ -238,10 +260,12 @@
     var r = carte.getBoundingClientRect();
     var x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
     var y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
-    carte.style.setProperty('--rx', ((0.5 - y) * 14).toFixed(1) + 'deg');
-    carte.style.setProperty('--ry', ((x - 0.5) * 18).toFixed(1) + 'deg');
+    var dx = x - 0.5, dy = y - 0.5;
+    carte.style.setProperty('--rx', (-dy * 40).toFixed(1) + 'deg');   // jusqu'à ±20°
+    carte.style.setProperty('--ry', (dx * 50).toFixed(1) + 'deg');    // jusqu'à ±25°
     carte.style.setProperty('--px', Math.round(x * 100) + '%');
     carte.style.setProperty('--py', Math.round(y * 100) + '%');
+    carte.style.setProperty('--force', Math.min(1, Math.hypot(dx, dy) * 2.2).toFixed(2));
   }
   function remettre() {
     carte.classList.remove('appuye');
@@ -249,6 +273,7 @@
     carte.style.setProperty('--ry', '0deg');
     carte.style.setProperty('--px', '35%');
     carte.style.setProperty('--py', '25%');
+    carte.style.setProperty('--force', '0');
   }
 
   function arreterCharge() {
@@ -633,7 +658,13 @@
   }
 
   function majXp() {
-    $('xp-admin').textContent = 'de 1 à 10 · XP ' + niveauGlobal();
+    var xp = niveauGlobal();
+    var suivant = prochainRang(xp);
+    $('xp-admin').textContent = 'XP ' + xp + ' · ' + RANGS[rang(xp)];
+    $('xp-prochain').textContent = suivant
+      ? 'Encore ' + (suivant[1] - xp) + ' XP pour passer ' + suivant[0] + ' (' + suivant[1] + ' XP).'
+      : 'Rang maximum atteint : Diamant !';
+    appliquerRang();
   }
   function majPastilles() {
     Array.prototype.forEach.call($('f-accent').children, function (b, i) {
