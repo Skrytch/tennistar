@@ -51,6 +51,7 @@ window.CARTE_CONFIG = {
     main: '',          // 'Droitier' ou 'Gaucher'
     revers: '',        // 'une' ou 'deux' (mains)
     depuis: '',        // année des débuts, ex. 2023
+    drapeau: 'FR',     // FR, BE, IT, IE, DE, ES, NL, ou '' pour aucun
     accent: '#D7F34A',
     niveaux: { coupDroit: 5, revers: 5, volee: 5, service: 5, deplacement: 5, mental: 5 }
   }

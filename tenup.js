@@ -37,10 +37,32 @@
     return (actuel || candidats[0] || {}).valeur || null;
   }
 
+  // Accepte aussi le code source HTML de la page : on le ramène à du texte, ligne par ligne.
+  function versTexte(brut) {
+    brut = String(brut || '');
+    var balises = (brut.match(/<\/?[a-z][^>]*>/gi) || []).length;
+    if (balises < 20) return brut;
+    var t = brut
+      .replace(/<(script|style|noscript|svg|head)[\s\S]*?<\/\1>/gi, ' ')
+      .replace(/<!--[\s\S]*?-->/g, ' ')
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/(p|div|li|tr|h[1-6]|section|article|header|footer|table|ul|ol|dt|dd)>/gi, '\n')
+      .replace(/<\/t[dh]>/gi, ' ')
+      .replace(/<[^>]+>/g, ' ');
+    if (typeof document !== 'undefined') {
+      var zone = document.createElement('textarea');
+      zone.innerHTML = t;
+      t = zone.value;
+    } else {
+      t = t.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+    }
+    return t;
+  }
+
   function analyser(texte, now) {
     now = now || new Date();
     var s = saison(now);
-    var propre = String(texte || '')
+    var propre = versTexte(texte)
       .replace(/\r/g, '')
       .replace(/[ \t ]+/g, ' ')
       .replace(/\n\s*\n+/g, '\n');

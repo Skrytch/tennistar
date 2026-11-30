@@ -1,4 +1,4 @@
-# Ma carte tennis
+# Tennistar
 
 Une carte de joueur holographique pour iPhone, façon cartes à collectionner :
 
@@ -37,32 +37,32 @@ Pour une mise à jour plus tard : refais l'étape 3 avec les fichiers modifiés,
 
 L'icône s'ouvre ensuite en plein écran, comme une appli. Utilise toujours cette icône : sur iPhone, l'appli installée et Safari ne partagent pas leurs données enregistrées.
 
-## 3. Créer le raccourci « Carte tennis » (une seule fois)
+## 3. Mettre à jour la saison (copier-coller)
 
-Ten'Up n'a pas d'API publique et refuse que des programmes lisent ses pages de profil. Le raccourci lit donc la page **que tu as toi-même ouverte** dans Safari, et copie son texte pour l'appli.
+Ten'Up n'a pas d'API publique, et une page web n'a pas le droit de lire un autre site. La saison se transmet donc par un copier-coller : tu copies le texte de sa page palmarès, Tennistar le lit. Le texte affiché comme le code source de la page conviennent.
 
-1. **Réglages → Apps → Raccourcis → Avancé** (ou **Réglages → Raccourcis → Avancé** sur les versions plus anciennes d'iOS) : active **Autoriser l'exécution de scripts**.
-2. Ouvre l'app **Raccourcis**, touche **+** et nomme le raccourci **Carte tennis**.
-3. Ajoute l'action **Exécuter JavaScript sur une page web** (en anglais : *Run JavaScript on Web Page*) et remplace le code proposé par :
+**Depuis un Mac** (même identifiant Apple que l'iPhone, Bluetooth et Wi-Fi activés)
+1. Ouvre sa page palmarès Ten'Up et connecte-toi si besoin.
+2. **Cmd + A** puis **Cmd + C**.
+3. Sur l'iPhone, dans Tennistar : **Mode admin → Importer**, puis touche la bulle **Coller**. Le presse-papiers passe tout seul du Mac à l'iPhone.
 
-   ```js
-   completion(document.body.innerText);
-   ```
+**Depuis un PC**
+1. Sur sa page palmarès : **Ctrl + A** puis **Ctrl + C**.
+2. Colle ce texte dans un mail, une note ou un message que tu t'envoies.
+3. Sur l'iPhone, ouvre ce message, sélectionne tout le texte et copie-le, puis **Tennistar → Mode admin → Importer → Coller**.
 
-4. Ajoute l'action **Copier dans le presse-papiers** (*Copy to Clipboard*) (elle reçoit le résultat de l'action précédente).
-5. Ajoute l'action **Afficher une notification** (*Show Notification*) avec le texte : `Palmarès copié ! Ouvre Ma carte → Mode admin → Importer.`
-6. Ouvre les réglages du raccourci (icône ⓘ) : active **Afficher dans la feuille de partage** et ne garde que le type **Pages web Safari**.
+**Depuis l'iPhone seul** (à tester, selon l'affichage de Ten'Up)
+1. Fais une capture d'écran de la liste des matchs.
+2. Ouvre-la dans Photos, appuie longuement sur le texte, puis **Tout sélectionner → Copier**.
+3. **Tennistar → Mode admin → Importer → Coller**.
 
-## 4. Mettre à jour la saison
+Dans tous les cas, l'appli affiche les chiffres trouvés : vérifie-les puis touche **Valider**. Seuls les matchs de la **saison en cours** sont comptés (du 1er septembre au 31 août), et l'appli ne garde que les totaux, pas les noms des adversaires.
 
-1. Dans l'appli, ouvre le **mode admin** (cadenas en haut à droite), colle une fois pour toutes le **lien du profil** Ten'Up (celui qui finit par `/palmares`), puis touche **Ouvrir son profil**.
-   Si la page s'ouvre dans une petite fenêtre intégrée, touche l'icône Safari pour l'ouvrir dans Safari. Connecte-toi à Ten'Up si besoin.
-2. Sur la page palmarès : **Partager → Carte tennis**.
-3. Reviens dans l'appli : **Mode admin → Importer**. Vérifie les chiffres proposés puis **Valider**.
+Si un message rouge apparaît, il dit ce que l'appli a reçu. Les chiffres restent toujours modifiables à la main dans « Chiffres de la saison ». Pour améliorer la lecture, ouvre « Voir le dernier texte reçu » et sers-toi de ce texte pour ajuster `tenup.js`. Cette lecture est une première version, écrite sans avoir encore vu le texte réel d'une page palmarès.
 
-Seuls les matchs de la **saison en cours** sont comptés : la saison FFT va du 1er septembre au 31 août. L'appli ne garde que les totaux (classement, matchs, victoires, tournois), pas les noms des adversaires.
+## 4. Option : raccourci iOS
 
-**Si un chiffre est faux** : corrige-le à la main dans « Chiffres de la saison ». Pour corriger la lecture elle-même, ouvre « Voir le dernier texte reçu », copie ce texte et sers-t'en pour ajuster `tenup.js`. Cette lecture est une première version, écrite sans avoir encore vu le texte réel d'une page palmarès.
+Pour tout faire depuis l'iPhone en un geste, on peut créer un raccourci dans l'app Raccourcis. Il contient trois actions : « Exécuter JavaScript sur une page web » avec le code `completion(document.body.innerText);`, « Copier dans le presse-papiers » et « Afficher une notification ». Active ensuite « Afficher dans la feuille de partage » (type : Pages web Safari), et dans Réglages → Apps → Raccourcis → Avancé, « Autoriser l'exécution de scripts ». Le raccourci apparaît alors dans Partager, en faisant défiler la liste d'actions sous les icônes d'applis.
 
 ## 5. Ajouter un joueur préféré
 

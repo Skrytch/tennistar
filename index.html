@@ -6,10 +6,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Ma carte">
+<meta name="apple-mobile-web-app-title" content="Tennistar">
 <meta name="theme-color" content="#0E1330">
 <meta name="robots" content="noindex, nofollow">
-<title>Ma carte tennis</title>
+<title>Tennistar</title>
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -23,7 +23,7 @@
 <main id="ecran-carte" class="ecran">
   <header class="entete">
     <div>
-      <h1>Ma carte</h1>
+      <h1 class="logo">Tenni<span>star</span></h1>
       <p class="sous" id="saison-label">Saison</p>
     </div>
     <button class="rond" id="btn-admin" type="button" aria-label="Ouvrir le mode admin">
@@ -32,6 +32,7 @@
   </header>
 
   <div class="scene" id="scene">
+    <div class="secousse" id="secousse">
     <div class="carte" id="carte">
       <div class="carte-int">
         <div class="holo" aria-hidden="true"></div>
@@ -49,6 +50,7 @@
 
         <div class="c-photo">
           <img id="c-photo" alt="" draggable="false">
+          <div class="c-drapeau" id="c-drapeau" role="img" hidden></div>
           <div class="c-anim" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg></div>
           <div class="c-puces" id="c-puces"></div>
         </div>
@@ -79,9 +81,10 @@
       </div>
       <div class="reflet" aria-hidden="true"></div>
     </div>
+    </div>
   </div>
 
-  <p class="aide">Glisse ton doigt sur la carte pour la faire briller.<br>Maintiens-le appuyé pour lancer l'animation.</p>
+  <p class="aide">Glisse ton doigt sur la carte pour la faire briller.<br>Garde-le appuyé sur la photo pour lancer l'animation.</p>
 </main>
 
 <section id="ecran-admin" class="ecran admin" hidden>
@@ -108,6 +111,11 @@
       <button class="btn" id="btn-importer" type="button">Importer</button>
     </div>
     <p class="petit" id="statut-import"></p>
+    <div class="alerte" id="alerte-import" role="alert" hidden></div>
+
+    <label class="champ">Ou colle le texte ici (appui long, puis « Coller »)
+      <textarea id="f-texte" rows="3" placeholder="Appuie longuement ici puis « Coller » : l'analyse se lance toute seule"></textarea>
+    </label>
 
     <div class="apercu" id="apercu" hidden>
       <p class="apercu-titre" id="ap-titre"></p>
@@ -124,11 +132,6 @@
       </div>
     </div>
 
-    <details class="details" id="det-coller">
-      <summary>Coller le texte à la main</summary>
-      <textarea id="f-texte" rows="5" placeholder="Colle ici le texte de la page palmarès"></textarea>
-      <button class="btn secondaire" id="btn-analyser" type="button">Analyser</button>
-    </details>
     <details class="details" id="det-recu">
       <summary>Voir le dernier texte reçu</summary>
       <textarea id="f-recu" rows="6" readonly placeholder="Rien reçu pour l'instant"></textarea>
@@ -174,6 +177,7 @@
       <label class="champ">Main dominante<select id="f-main"><option value="">—</option><option value="Droitier">Droitier</option><option value="Gaucher">Gaucher</option></select></label>
       <label class="champ">Revers<select id="f-revers"><option value="">—</option><option value="une">À une main</option><option value="deux">À deux mains</option></select></label>
       <label class="champ">Joue depuis<input type="number" id="f-depuis" min="2000" max="2100" inputmode="numeric" placeholder="ex. 2023"></label>
+      <label class="champ large">Nationalité (drapeau sur la carte)<select id="f-drapeau"></select></label>
     </div>
   </section>
 

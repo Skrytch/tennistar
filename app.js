@@ -15,6 +15,29 @@
     accent: ['var(--accent)', '#161D45', 'Couleur de la carte']
   };
   var NB_BADGES = 3;
+  // drapeaux : [nom, sens des bandes (v = verticales, h = horizontales), couleurs, proportions]
+  var DRAPEAUX = {
+    FR: ['France', 'v', ['#0055A4', '#FFFFFF', '#EF4135']],
+    BE: ['Belgique', 'v', ['#000000', '#FDDA24', '#EF3340']],
+    IT: ['Italie', 'v', ['#009246', '#FFFFFF', '#CE2B37']],
+    IE: ['Irlande', 'v', ['#169B62', '#FFFFFF', '#FF883E']],
+    DE: ['Allemagne', 'h', ['#000000', '#DD0000', '#FFCE00']],
+    ES: ['Espagne', 'h', ['#AA151B', '#F1BF00', '#AA151B'], [1, 2, 1]],
+    NL: ['Pays-Bas', 'h', ['#AE1C28', '#FFFFFF', '#21468B']]
+  };
+  function dessinerDrapeau(zone, code) {
+    zone.textContent = '';
+    var d = DRAPEAUX[code];
+    zone.hidden = !d;
+    if (!d) return;
+    zone.style.flexDirection = d[1] === 'v' ? 'row' : 'column';
+    zone.setAttribute('aria-label', 'Drapeau : ' + d[0]);
+    d[2].forEach(function (c, i) {
+      var b = el('i', '', zone);
+      b.style.background = c;
+      b.style.flex = String((d[3] || [1, 1, 1])[i]);
+    });
+  }
   var SVG_NS = 'http://www.w3.org/2000/svg';
 
   function $(id) { return document.getElementById(id); }
@@ -172,6 +195,7 @@
       p.style.background = c[0];
       p.style.color = c[1];
     });
+    dessinerDrapeau($('c-drapeau'), etat.drapeau);
     var infos = lignesInfos();
     $('c-infos').textContent = infos;
     $('c-infos').hidden = !infos;
@@ -197,11 +221,18 @@
     });
   }
 
-  /* ---------- Inclinaison et appui long ---------- */
+  /* ---------- Inclinaison, et appui long sur la photo ---------- */
   var scene = $('scene');
+  var secousse = $('secousse');
   var carte = $('carte');
-  var minuteur = null;
+  var zonePhoto = carte.querySelector('.c-photo');
   var overlay = null;
+  var DUREE_TREMBLEMENT = 3000;   // ms de tremblement avant l'animation
+  var ATTENTE_IMMOBILE = 200;     // ms de doigt immobile avant de commencer à trembler
+  var TOLERANCE = 14;             // px de mouvement tolérés pendant l'appui
+
+  // appui = { x, y, surPhoto, minuteur, debutCharge, raf }
+  var appui = null;
 
   function incliner(e) {
     var r = carte.getBoundingClientRect();
@@ -219,26 +250,86 @@
     carte.style.setProperty('--px', '35%');
     carte.style.setProperty('--py', '25%');
   }
-  function fin() {
-    clearTimeout(minuteur);
+
+  function arreterCharge() {
+    if (!appui) return;
+    clearTimeout(appui.minuteur);
+    if (appui.raf) cancelAnimationFrame(appui.raf);
+    appui.minuteur = null;
+    appui.raf = null;
+    appui.debutCharge = null;
+    secousse.style.transform = '';
+    carte.style.setProperty('--charge', '0');
+  }
+
+  function trembler(temps) {
+    if (!appui || appui.debutCharge == null) return;
+    var t = Math.min(1, (temps - appui.debutCharge) / DUREE_TREMBLEMENT);
+    var a = 0.6 + 3.4 * Math.pow(t, 1.4);            // amplitude qui monte
+    var s = temps / 1000;
+    var x = a * Math.sin(s * 63);
+    var y = a * 0.6 * Math.cos(s * 51);
+    var r = a * 0.45 * Math.sin(s * 47);
+    secousse.style.transform = 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px) rotate(' + r.toFixed(2) + 'deg)';
+    carte.style.setProperty('--charge', t.toFixed(3));
+    if (t >= 1) {
+      arreterCharge();
+      lancerAnimation();
+      return;
+    }
+    appui.raf = requestAnimationFrame(trembler);
+  }
+
+  function commencerCharge() {
+    if (!appui) return;
+    appui.debutCharge = performance.now();
+    appui.raf = requestAnimationFrame(trembler);
+  }
+
+  function lancerAnimation() {
+    carte.classList.add('envol');
+    setTimeout(function () { if (appui) ouvrirAnimation(); }, 220);
+  }
+
+  function relacher() {
+    arreterCharge();
+    appui = null;
     fermerAnimation();
     remettre();
   }
 
   scene.addEventListener('pointerdown', function (e) {
     try { scene.setPointerCapture(e.pointerId); } catch (err) { /* rien */ }
+    if (overlay) fermerAnimation(true);
+    appui = { x: e.clientX, y: e.clientY, surPhoto: zonePhoto.contains(e.target), minuteur: null, debutCharge: null, raf: null };
     carte.classList.add('appuye');
     incliner(e);
-    clearTimeout(minuteur);
-    minuteur = setTimeout(ouvrirAnimation, 400);
+    if (appui.surPhoto) appui.minuteur = setTimeout(commencerCharge, ATTENTE_IMMOBILE);
   });
-  scene.addEventListener('pointermove', function (e) { if (!overlay) incliner(e); });
-  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (t) { scene.addEventListener(t, fin); });
-  scene.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && e.buttons === 0) fin(); });
+  scene.addEventListener('pointermove', function (e) {
+    if (overlay) return;
+    if (appui && appui.surPhoto && Math.hypot(e.clientX - appui.x, e.clientY - appui.y) > TOLERANCE) {
+      // Le doigt bouge : on incline la carte, pas d'animation.
+      arreterCharge();
+      appui.surPhoto = false;
+    }
+    if (!appui || appui.debutCharge == null) incliner(e);
+  });
+  ['pointerup', 'pointercancel'].forEach(function (t) { scene.addEventListener(t, relacher); });
+  scene.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse' && e.buttons === 0 && !appui) remettre(); });
   scene.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-  document.addEventListener('visibilitychange', function () { if (document.hidden) fin(); });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) relacher(); });
 
   /* ---------- Animation plein écran ---------- */
+  // Découpe un mot en lettres animées une par une (--i = position de la lettre).
+  function lettres(parent, texte, classe) {
+    Array.prototype.forEach.call(texte, function (c, i) {
+      var l = el('span', classe, parent);
+      l.textContent = c === ' ' ? '\u00a0' : c;
+      l.style.setProperty('--i', i);
+    });
+  }
+
   function ouvrirAnimation() {
     if (overlay) return;
     var j = joueur();
@@ -299,7 +390,7 @@
     var titre = el('div', 'imm-titre', o);
     if (mots.length) el('span', 'imm-titre-haut', titre).textContent = mots.join(' ').toUpperCase();
     var titreBas = el('span', 'imm-titre-bas', titre);
-    titreBas.textContent = nomFin;
+    lettres(titreBas, nomFin, 'lettre');
     titreBas.style.fontSize = Math.min(72, Math.floor(330 / (nomFin.length * 0.62))) + 'px';
 
     // Trace du coup droit
@@ -338,7 +429,7 @@
     // Textes
     var ta = el('div', 'imm-texte imm-texte-a', o);
     el('span', 'imm-sur', ta).textContent = 'SON JOUEUR PRÉFÉRÉ';
-    el('span', 'imm-nom', ta).textContent = j.nom;
+    lettres(el('span', 'imm-nom', ta), j.nom, 'lettre-vague');
 
     var tb = el('div', 'imm-texte imm-texte-b', o);
     var tb1 = el('div', '', tb);
@@ -357,8 +448,14 @@
     document.body.appendChild(o);
     overlay = o;
   }
-  function fermerAnimation() {
-    if (overlay) { overlay.remove(); overlay = null; }
+  function fermerAnimation(immediat) {
+    carte.classList.remove('envol');
+    if (!overlay) return;
+    var o = overlay;
+    overlay = null;
+    if (immediat) { o.remove(); return; }
+    o.classList.add('sortie');
+    setTimeout(function () { o.remove(); }, 380);
   }
 
   /* ---------- Navigation ---------- */
@@ -477,6 +574,8 @@
     lier('f-main', 'main');
     lier('f-revers', 'revers');
     lier('f-depuis', 'depuis', true);
+    options($('f-drapeau'), [''].concat(Object.keys(DRAPEAUX)), ['Aucun drapeau'].concat(Object.keys(DRAPEAUX).map(function (k) { return DRAPEAUX[k][0]; })));
+    lier('f-drapeau', 'drapeau');
     $('f-prenom').addEventListener('input', function () { etat.prenom = $('f-prenom').value.trim() || CFG.depart.prenom; sauver(); });
     $('f-url').addEventListener('change', function () { etat.urlTenup = $('f-url').value.trim(); sauver(); });
     $('f-joueur').addEventListener('change', function () {
@@ -488,7 +587,15 @@
 
     $('btn-ouvrir').addEventListener('click', ouvrirProfil);
     $('btn-importer').addEventListener('click', importerPressePapiers);
-    $('btn-analyser').addEventListener('click', function () { traiterTexte($('f-texte').value); });
+    // Zone de collage : l'analyse se lance dès que du texte est collé.
+    var attenteCollage = null;
+    $('f-texte').addEventListener('input', function () {
+      clearTimeout(attenteCollage);
+      attenteCollage = setTimeout(function () {
+        var v = $('f-texte').value;
+        if (v.trim().length >= 20) traiterTexte(v);
+      }, 400);
+    });
     $('ap-annuler').addEventListener('click', function () { $('apercu').hidden = true; });
     $('ap-valider').addEventListener('click', validerImport);
 
@@ -559,8 +666,15 @@
     p.className = 'petit' + (classe ? ' ' + classe : '');
     p.textContent = message || (etat.majLe
       ? 'Dernière mise à jour : ' + dateCourte(etat.majLe) + '.'
-      : 'Lance le raccourci « Carte tennis » depuis sa page palmarès, puis appuie sur Importer.');
+      : 'Copie tout le texte de sa page palmarès Ten’Up, puis appuie sur Importer.');
   }
+  function afficherAlerte(message) {
+    var a = $('alerte-import');
+    a.textContent = message;
+    a.hidden = false;
+    a.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  function masquerAlerte() { $('alerte-import').hidden = true; }
 
   function remplirAdmin() {
     var s = window.TenupParser.saison(new Date());
@@ -582,6 +696,7 @@
     $('f-main').value = etat.main || '';
     $('f-revers').value = etat.revers || '';
     $('f-depuis').value = nombre(etat.depuis) || '';
+    $('f-drapeau').value = etat.drapeau || '';
     NIVEAUX.forEach(function (n) {
       $('f-' + n[0]).value = etat.niveaux[n[0]];
       $('v-' + n[0]).textContent = etat.niveaux[n[0]];
@@ -607,33 +722,51 @@
     window.open(u, '_blank', 'noopener');
   }
 
+  var AIDE_RACCOURCI = " Sur sa page palmarès Ten\u2019Up, sélectionne tout le texte (ou le code source) et copie-le, puis reviens ici et appuie sur Importer. Tu peux aussi le coller dans la zone ci-dessous.";
+
+  function extrait(texte) {
+    var t = String(texte || '').replace(/\s+/g, ' ').trim();
+    return t.length > 70 ? t.slice(0, 70) + '…' : t;
+  }
+
   function importerPressePapiers() {
+    masquerAlerte();
+    $('apercu').hidden = true;
     if (!navigator.clipboard || !navigator.clipboard.readText) {
-      $('det-coller').open = true;
-      majStatutImport('Ce navigateur ne permet pas de lire le presse-papiers : colle le texte à la main ci-dessous.', 'erreur');
+      afficherAlerte('Ce navigateur ne sait pas lire le presse-papiers tout seul.' + AIDE_RACCOURCI);
       return;
     }
+    majStatutImport('Touche « Coller » dans la petite bulle qui apparaît…');
     navigator.clipboard.readText().then(function (texte) {
-      if (!texte || texte.trim().length < 20) {
-        $('det-coller').open = true;
-        majStatutImport("Le presse-papiers est vide. Lance d'abord le raccourci « Carte tennis » depuis sa page palmarès.", 'erreur');
+      if (!texte || !texte.trim()) {
+        majStatutImport();
+        afficherAlerte('Le presse-papiers est vide.' + AIDE_RACCOURCI);
         return;
       }
       traiterTexte(texte);
-    }).catch(function () {
-      $('det-coller').open = true;
-      majStatutImport("Accès au presse-papiers refusé : colle le texte à la main ci-dessous.", 'erreur');
+    }).catch(function (err) {
+      majStatutImport();
+      afficherAlerte('Le presse-papiers n’a pas pu être lu (' + ((err && err.name) || 'refus') + '). Si une bulle « Coller » est apparue, il faut toucher la bulle elle-même.' + AIDE_RACCOURCI);
     });
   }
 
   function traiterTexte(texte) {
     texte = String(texte || '');
+    masquerAlerte();
+    $('apercu').hidden = true;
     $('f-recu').value = texte.slice(0, 200000);
-    if (texte.trim().length < 20) {
-      majStatutImport('Le texte est vide.', 'erreur');
+    var nb = texte.trim().length;
+    if (nb < 200) {
+      majStatutImport();
+      afficherAlerte('J’ai reçu seulement ' + nb + ' caractère(s) : « ' + extrait(texte) + ' ». Ce n’est pas le texte d’une page palmarès.' + AIDE_RACCOURCI);
       return;
     }
     var r = window.TenupParser.analyser(texte, new Date());
+    if (r.matchs === 0 && !r.classement) {
+      majStatutImport();
+      afficherAlerte('J’ai bien reçu un texte de ' + nb + ' caractères, mais je n’y trouve ni classement ni match daté de la saison ' + r.saison + '. Il commence par : « ' + extrait(texte) + ' ». Vérifie que tu étais connecté et que tu as bien copié la page palmarès en entier. Sinon, ouvre « Voir le dernier texte reçu », copie-le et envoie-le pour adapter la lecture.');
+      return;
+    }
     dernierResultat = r;
     var debut = r.debutSaison.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
     $('ap-titre').textContent = 'Trouvé pour la saison ' + r.saison + ' (depuis le ' + debut + ')';
@@ -642,14 +775,15 @@
     $('ap-victoires').textContent = r.victoires;
     $('ap-tournois').textContent = r.tournois == null ? '—' : r.tournois;
     var notes = [];
-    if (r.matchs === 0) notes.push('Aucun match daté de cette saison trouvé (' + r.datesTrouvees + ' date(s) repérée(s) dans le texte). Vérifie que le raccourci a bien été lancé depuis la page palmarès.');
+    if (r.matchs === 0) notes.push('Aucun match daté de cette saison trouvé (' + r.datesTrouvees + ' date(s) repérée(s) dans le texte). Vérifie que tu as bien copié la page palmarès en entier.');
     if (r.inconnus > 0) notes.push(r.inconnus + ' match(s) sans résultat reconnu : ils sont comptés dans les matchs mais pas dans les victoires.');
     if (!r.classement) notes.push('Classement non trouvé : celui de la carte sera gardé.');
     if (r.tournois == null) notes.push('Nombre de tournois non trouvé : celui de la carte sera gardé.');
     notes.push('Les chiffres restent modifiables à la main après validation.');
     $('ap-note').textContent = notes.join(' ');
     $('apercu').hidden = false;
-    majStatutImport('Vérifie les chiffres puis valide.');
+    $('apercu').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    majStatutImport('Texte reçu (' + nb + ' caractères). Vérifie les chiffres puis valide.', 'ok');
   }
 
   function validerImport() {
@@ -662,6 +796,7 @@
     etat.majLe = new Date().toISOString();
     sauver();
     $('apercu').hidden = true;
+    $('f-texte').value = '';
     remplirAdmin();
     majStatutImport('Carte mise à jour !', 'ok');
   }
