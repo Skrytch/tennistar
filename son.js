@@ -226,6 +226,52 @@
     });
   }
 
+  // Ouverture du booster (t0 = moment où le paquet se déchire)
+  function planifierBooster(s, t0, rang) {
+    var N = NOTES;
+    s.bus.gain.setValueAtTime(1.9, t0);   // un peu plus fort que le reste
+    // Déchirure : petits craquements puis « pop »
+    for (var i = 0; i < 9; i++) {
+      s.bruit(t0 + i * 0.035, 0.05, { type: 'bandpass', f0: 2200 + Math.random() * 3000, q: 3, vol: 0.12 + Math.random() * 0.06 });
+    }
+    s.bruit(t0 + 0.3, 0.25, { type: 'lowpass', f0: 5000, f1: 300, vol: 0.12 });
+    s.grosseCaisse(t0 + 0.32, 0.3);
+    // La carte sort du paquet
+    s.bruit(t0 + 0.45, 0.9, { type: 'bandpass', f0: 400, f1: 2800, q: 1, vol: 0.09, attaque: 0.5 });
+    s.note(t0 + 0.5, 300, 0.9, { versF: 900, vol: 0.04, attaque: 0.4, relache: 0.3, echo: true });
+    // Suspense : la carte tremble face cachée
+    s.note(t0 + 2.2, 110, 0.85, { type: 'sawtooth', versF: 220, vol: 0.05, attaque: 0.6, relache: 0.1, filtre: 900 });
+    s.bruit(t0 + 2.2, 0.85, { type: 'bandpass', f0: 600, f1: 4000, q: 2, vol: 0.06, monte: true });
+    // Retournement : souffle + fanfare selon le rang
+    var tf = t0 + 3.0;
+    s.bruit(tf - 0.05, 0.35, { type: 'bandpass', f0: 4000, f1: 700, q: 1, vol: 0.1 });
+    s.grosseCaisse(tf, 0.42);
+    var fanfares = {
+      bronze: [N.A4, N.Cs5, N.E5],
+      argent: [N.A4, N.Cs5, N.E5, N.A5],
+      or: [N.A4, N.Cs5, N.E5, N.A5, N.Cs6, N.E6],
+      diamant: [N.A4, N.Cs5, N.E5, N.A5, N.Cs6, N.E6, N.A6, N.E7]
+    };
+    var notes = fanfares[rang] || fanfares.bronze;
+    notes.forEach(function (f, j) {
+      s.note(tf + 0.05 + j * 0.075, f, 0.16, { type: 'square', vol: 0.045, relache: 0.1, filtre: 4000, echo: true });
+    });
+    var fin = tf + 0.1 + notes.length * 0.075;
+    [N.A4, N.Cs5, N.E5, N.A5].forEach(function (f) {
+      s.note(fin, f, 1.8, { type: 'triangle', vol: 0.07, relache: 1.4, echo: true });
+    });
+    s.note(fin, N.A2, 1.6, { type: 'triangle', vol: 0.2, relache: 1.2, filtre: 900 });
+    if (rang === 'or' || rang === 'diamant') {
+      [N.E6, N.A6, N.C7, N.E7, N.A6, N.E7].forEach(function (f, j) {
+        s.note(fin + 0.15 + j * 0.09, f, 0.4, { vol: 0.035, echo: true });
+      });
+    }
+    if (rang === 'diamant') {
+      s.bruit(fin, 2.2, { type: 'highpass', f0: 6000, vol: 0.05, attaque: 0.05 });
+      s.note(fin + 0.3, N.E7, 1.5, { vol: 0.03, relache: 1.2, echo: true });
+    }
+  }
+
   /* ---------- Lecture ---------- */
   function contexte() {
     if (!AC) return null;
@@ -261,11 +307,25 @@
   function jouer(planifier, arg) {
     var c = contexte();
     if (!c) return null;
-    if (c.state !== 'running') { try { c.resume(); } catch (e) { /* rien */ } return null; }
-    var s = new Scene(c, entree);
-    planifier(s, c.currentTime + 0.02, arg);
+    var s = null;
+    var stoppe = false;
+    function lancer() {
+      if (stoppe || s || c.state !== 'running') return;
+      s = new Scene(c, entree);
+      planifier(s, c.currentTime + 0.02, arg);
+    }
+    if (c.state === 'running') lancer();
+    else {
+      // Le son vient peut-être d'être débloqué par le geste en cours : on attend la reprise.
+      try {
+        var p = c.resume();
+        if (p && p.then) p.then(lancer, function () { /* toujours bloqué */ });
+      } catch (e) { /* rien */ }
+    }
     return {
       arreter: function () {
+        stoppe = true;
+        if (!s) return;
         var now = c.currentTime;
         try {
           s.bus.gain.cancelScheduledValues(now);
@@ -282,9 +342,11 @@
     debloquer: debloquer,
     charge: function (duree) { return jouer(planifierCharge, duree || 3); },
     animation: function (nbLettres) { return jouer(planifierAnimation, nbLettres); },
+    booster: function (rang) { return jouer(planifierBooster, rang); },
     // pour les tests (rendu hors ligne)
     _Scene: Scene,
     _planifierCharge: planifierCharge,
-    _planifierAnimation: planifierAnimation
+    _planifierAnimation: planifierAnimation,
+    _planifierBooster: planifierBooster
   };
 })();

@@ -101,6 +101,48 @@
   <p class="aide">Glisse ton doigt sur la carte pour la faire briller.<br>Garde-le appuyé sur la photo pour lancer l'animation.</p>
 </main>
 
+<section id="ecran-booster" class="booster" hidden aria-label="Ouverture du booster">
+  <div class="bst-rayons" aria-hidden="true"></div>
+  <p class="bst-titre">Un booster t'attend !</p>
+
+  <div class="bst-zone" id="bst-zone">
+    <div class="bst-carte" id="bst-carte" aria-hidden="true">
+      <div class="bst-secoue">
+      <div class="bst-retourne">
+        <div class="bst-face" id="bst-face"></div>
+        <div class="bst-dos">
+          <div class="bst-dos-int">
+            <svg width="86" height="86" viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="27" fill="#D7F34A"/><path d="M6 8 C16 22 16 36 6 50" fill="none" stroke="#fff" stroke-width="3"/><path d="M52 8 C42 22 42 36 52 50" fill="none" stroke="#fff" stroke-width="3"/></svg>
+            <span class="bst-dos-logo">Tenni<span>star</span></span>
+          </div>
+        </div>
+      </div>
+      </div>
+    </div>
+    <div class="bst-paquet" id="bst-paquet">
+      <div class="bst-piece bst-haut" id="bst-haut"></div>
+      <div class="bst-piece bst-corps" id="bst-corps"></div>
+      <div class="bst-coupe" id="bst-coupe" aria-hidden="true">
+        <div class="bst-guide"></div>
+        <div class="bst-doigt"></div>
+        <div class="bst-trait" id="bst-trait"></div>
+        <div class="bst-etincelle" id="bst-etincelle"></div>
+      </div>
+    </div>
+    <div class="bst-lueur" aria-hidden="true"></div>
+    <div class="bst-particules" id="bst-particules" aria-hidden="true"></div>
+  </div>
+  <div class="bst-flash" aria-hidden="true"></div>
+
+  <p class="bst-aide" id="bst-aide">Fais glisser ton doigt le long de la ligne pour ouvrir le booster</p>
+  <button class="btn bst-bouton" id="bst-ouvrir" type="button" hidden>Ouvrir le booster</button>
+  <div class="bst-fin" id="bst-fin">
+    <p class="bst-nouvelle">Nouvelle carte !</p>
+    <p class="bst-rang" id="bst-rang"></p>
+    <button class="pilule" id="bst-voir" type="button">Voir ma carte</button>
+  </div>
+</section>
+
 <section id="ecran-admin" class="ecran admin" hidden>
   <header class="entete">
     <div class="entete-gauche">
@@ -218,6 +260,13 @@
       <label class="fichier">Choisir<input type="file" id="f-photo-joueur" accept="image/*" multiple aria-label="Choisir les photos du joueur préféré"></label>
     </div>
     <button class="btn secondaire" id="btn-photos-reset" type="button">Revenir aux photos d'origine</button>
+  </section>
+
+  <section class="bloc">
+    <h2>Booster</h2>
+    <p class="petit">À la première ouverture, l'appli présente un booster à déchirer pour découvrir la carte.</p>
+    <label class="interrupteur"><input type="checkbox" id="f-booster"><span>Montrer le booster au prochain lancement</span></label>
+    <button class="btn secondaire" id="btn-booster" type="button">Rejouer le booster maintenant</button>
   </section>
 
   <section class="bloc">

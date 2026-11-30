@@ -65,6 +65,12 @@ Si un message rouge apparaît, il dit ce que l'appli a reçu. Les chiffres reste
 
 Pour tout faire depuis l'iPhone en un geste, on peut créer un raccourci dans l'app Raccourcis. Il contient trois actions : « Exécuter JavaScript sur une page web » avec le code `completion(document.body.innerText);`, « Copier dans le presse-papiers » et « Afficher une notification ». Active ensuite « Afficher dans la feuille de partage » (type : Pages web Safari), et dans Réglages → Apps → Raccourcis → Avancé, « Autoriser l'exécution de scripts ». Le raccourci apparaît alors dans Partager, en faisant défiler la liste d'actions sous les icônes d'applis.
 
+## Le booster
+
+Au premier lancement, ton fils découvre sa carte en ouvrant un booster : il fait glisser son doigt le long de la ligne en haut du paquet pour le déchirer, la carte sort face cachée, tremble, puis se retourne avec un éclat à la couleur de son rang. Si le geste est difficile, un bouton « Ouvrir le booster » apparaît au bout de quelques secondes.
+
+Avant de lui donner le téléphone, règle tout dans le mode admin, puis coche « Montrer le booster au prochain lancement » dans la section Booster. Le bouton « Rejouer le booster maintenant » le relance tout de suite, par exemple quand il passe à un nouveau rang.
+
 ## Le son
 
 L'animation a sa propre bande-son : un grondement pendant le tremblement, puis un petit thème calé sur l'animation. Le bouton haut-parleur, à côté du cadenas, la coupe ou la remet.
